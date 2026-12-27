@@ -278,16 +278,107 @@
     }
 
     .hero-heart-circle {
-      width: 86px;
-      height: 86px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.9);
-      border: 2px solid var(--rose-soft);
-      display: flex;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.25s ease, border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .hero-heart-circle:active {
+      transform: scale(0.92);
+    }
+
+    .hero-heart-circle.is-golden {
+      border-color: var(--gold);
+    }
+
+    .hero-heart-circle.is-golden svg {
+      fill: var(--gold);
+    }
+
+    .hero-heart-circle.is-golden::after {
+      content: '✦';
+      position: absolute;
+      top: -8px;
+      right: -6px;
+      font-size: 1.1rem;
+      color: var(--gold);
+      animation: gentleBounce 1.4s ease-in-out infinite;
+    }
+
+    .secret-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10001;
+      display: none;
       align-items: center;
       justify-content: center;
-      margin-bottom: 22px;
-      animation: softGlow 2.8s ease-in-out infinite;
+      padding: 20px;
+      background: rgba(58, 22, 32, 0.55);
+      backdrop-filter: blur(5px);
+    }
+
+    .secret-modal.is-open {
+      display: flex;
+    }
+
+    .secret-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--polaroid-bg);
+      border: 1.5px solid rgba(212, 163, 89, 0.6);
+      border-radius: 26px;
+      padding: 32px 26px 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(74, 44, 42, 0.3);
+      position: relative;
+      animation: secretPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes secretPop {
+      from {
+        opacity: 0;
+        transform: scale(0.86) translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .secret-badge {
+      font-family: var(--font-hand);
+      font-size: 1.3rem;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .secret-card h3 {
+      font-family: var(--font-title);
+      font-size: 2.4rem;
+      font-weight: 400;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .secret-card p {
+      font-size: 1rem;
+      font-style: italic;
+      color: var(--text-muted);
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+
+    .secret-close-btn {
+      background: linear-gradient(135deg, var(--rose), var(--rose-light));
+      color: #ffffff;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .hero-heart-circle svg {
@@ -889,13 +980,7 @@
       <p>Enter our little password to open the recap.</p>
 
       <form id="lock-form">
-        <input
-          id="lock-input"
-          type="password"
-          placeholder="Password..."
-          autocomplete="off"
-          required
-        />
+        <input id="lock-input" type="password" placeholder="Password..." autocomplete="off" required />
         <button type="submit">Unlock</button>
       </form>
 
@@ -989,6 +1074,18 @@
       <p id="lb-date" class="lightbox-date"></p>
       <h3 id="lb-title" class="lightbox-title"></h3>
       <p id="lb-counter" class="lightbox-counter"></p>
+    </div>
+  </div>
+
+  <div id="secret-modal" class="secret-modal" role="dialog" aria-modal="true" aria-labelledby="secret-title">
+    <div class="secret-card">
+      <div class="secret-badge">✦ you found our secret ✦</div>
+      <h3 id="secret-title">Just between us...</h3>
+      <p>
+        I still can’t believe one little letter on Slowly brought me to you:
+        my favorite person, my safe place, and my home.
+      </p>
+      <button type="button" id="secret-close" class="secret-close-btn">Keep this close ♥</button>
     </div>
   </div>
 
@@ -1446,6 +1543,61 @@
           lockInput.select();
         }
       });
+
+      const heroHeart = document.querySelector('.hero-heart-circle');
+      const heroSubtitle = document.querySelector('.hero-subtitle');
+      const secretModal = document.getElementById('secret-modal');
+      const secretClose = document.getElementById('secret-close');
+
+      if (heroHeart && secretModal && secretClose) {
+        const originalSubtitle = heroSubtitle ? heroSubtitle.textContent : '';
+        let heartClicks = 0;
+        let resetTimer = null;
+
+        heroHeart.addEventListener('click', (e) => {
+          if (isLocked()) return;
+          e.stopPropagation();
+
+          heartClicks++;
+          const rect = heroHeart.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+
+          spawnHeartBurst(cx, cy, heartClicks >= 3 ? 10 : 6);
+
+          if (heartClicks === 3) {
+            heroHeart.classList.add('is-golden');
+          }
+
+          if (heartClicks >= 5) {
+            triggerHeartShower();
+            if (heroSubtitle) {
+              heroSubtitle.textContent = 'Still falling for you every day ♥';
+              clearTimeout(resetTimer);
+              resetTimer = setTimeout(() => {
+                heroSubtitle.textContent = originalSubtitle;
+              }, 6000);
+            }
+            secretModal.classList.add('is-open');
+            heartClicks = 0;
+          }
+        });
+
+        const closeSecret = () => {
+          secretModal.classList.remove('is-open');
+          heroHeart.classList.remove('is-golden');
+          heartClicks = 0;
+        };
+        secretClose.addEventListener('click', closeSecret);
+        secretModal.addEventListener('click', (e) => {
+          if (e.target === secretModal) closeSecret();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && secretModal.classList.contains('is-open')) {
+            closeSecret();
+          }
+        });
+      }
     });
   </script>
 </body>
