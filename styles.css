@@ -29,13 +29,13 @@ header {
 }
 
 .gift {
-  font-size: 60px;
+  font-size: 50px;
   text-decoration: none;
   transition: font-size 0.5s ease-in-out;
 }
 
 .gift:hover {
-  font-size: 65px;
+  font-size: 52px;
 }
 
 /* Loading */

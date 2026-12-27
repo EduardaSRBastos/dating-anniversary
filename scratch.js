@@ -1,5 +1,8 @@
-// Background
+// ===== BACKGROUND PETALS =====
 function createPetal() {
+  const container = document.getElementById("petal-container");
+  if (!container) return;
+
   const petal = document.createElement("div");
   petal.className = "petal";
   petal.textContent = "🌸";
@@ -8,7 +11,7 @@ function createPetal() {
   petal.style.animationDuration = 10 + Math.random() * 10 + "s";
   petal.style.fontSize = 30 + Math.random() * 15 + "px";
 
-  document.getElementById("petal-container").appendChild(petal);
+  container.appendChild(petal);
 
   setTimeout(() => petal.remove(), 20000);
 }
@@ -30,12 +33,20 @@ const images = [
 
 let currentIndex = 0;
 
+// ===== LOCK STATE GUARD =====
+function isLocked() {
+  const lockScreen = document.getElementById("lock-screen");
+  return (
+    document.body.classList.contains("is-locked") ||
+    Boolean(lockScreen && !lockScreen.classList.contains("is-hidden"))
+  );
+}
+
 // ===== IMAGE NAVIGATION =====
 
 // update image source + reset scratch layer
 function updateImage() {
   image.src = images[currentIndex];
-
   resetCanvas();
 }
 
@@ -113,7 +124,7 @@ window.addEventListener("load", resetCanvas);
 function getPosition(e) {
   const rect = canvas.getBoundingClientRect();
 
-  if (e.touches) {
+  if (e.touches && e.touches.length > 0) {
     return {
       x: e.touches[0].clientX - rect.left,
       y: e.touches[0].clientY - rect.top,
@@ -128,12 +139,12 @@ function getPosition(e) {
 
 // start scratching
 function start(e) {
-  e.preventDefault();
+  if (isLocked()) return;
 
+  e.preventDefault();
   isDrawing = true;
 
   const pos = getPosition(e);
-
   lastX = pos.x;
   lastY = pos.y;
 
@@ -147,6 +158,11 @@ function stop() {
 
 // draw scratch path
 function draw(e) {
+  if (isLocked()) {
+    isDrawing = false;
+    return;
+  }
+
   if (!isDrawing) return;
 
   e.preventDefault();
@@ -157,8 +173,7 @@ function draw(e) {
   const dy = pos.y - lastY;
 
   const distance = Math.sqrt(dx * dx + dy * dy);
-
-  const steps = Math.ceil(distance / (brushSize / 2));
+  const steps = Math.max(1, Math.ceil(distance / (brushSize / 2)));
 
   // smooth drawing between points
   for (let i = 0; i < steps; i++) {
@@ -184,7 +199,6 @@ function drawHeart(x, y) {
   const size = brushSize;
 
   ctx.beginPath();
-
   ctx.moveTo(x, y);
 
   ctx.bezierCurveTo(
@@ -242,6 +256,8 @@ function launchConfetti() {
   const end = Date.now() + duration;
 
   const hearts = ["❤️", "💖", "💘", "💗", "💓"];
+  const wrapper = document.querySelector(".image-wrapper");
+  if (!wrapper) return;
 
   function frame() {
     if (!confettiActive) return;
@@ -258,8 +274,7 @@ function launchConfetti() {
       confetti.style.zIndex = 9999;
       confetti.style.pointerEvents = "none";
 
-      document.querySelector(".image-wrapper").appendChild(confetti);
-
+      wrapper.appendChild(confetti);
       confettiElements.push(confetti);
 
       const fall = confetti.animate(
@@ -299,22 +314,40 @@ function stopConfetti() {
 
 // ===== EVENTS =====
 
-document.addEventListener("mousedown", start);
-document.addEventListener("mousemove", draw);
-document.addEventListener("mouseup", stop);
+canvas.addEventListener("mousedown", start);
+window.addEventListener("mousemove", draw);
+window.addEventListener("mouseup", stop);
 
 canvas.addEventListener("touchstart", start, { passive: false });
-document.addEventListener("touchmove", draw, { passive: false });
-document.addEventListener("touchend", stop);
+window.addEventListener("touchmove", draw, { passive: false });
+window.addEventListener("touchend", stop);
 
-const ps = "sempre";
+// ===== LOCK SCREEN =====
+(() => {
+  const ps = "sempre";
+  const lockScreen = document.getElementById("lock-screen");
+  const lockForm = document.getElementById("lock-form");
+  const lockInput = document.getElementById("lock-input");
+  const lockError = document.getElementById("lock-error");
 
-let userPassword = "";
+  if (!lockScreen || !lockForm || !lockInput) return;
 
-while (userPassword.toLowerCase() !== ps) {
-  userPassword = prompt("Enter the password:");
+  isDrawing = false;
+  document.body.classList.add("is-locked");
 
-  if (userPassword.toLowerCase() !== ps) {
-    alert("Wrong password! Try again...");
-  }
-}
+  lockForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const guess = lockInput.value.trim().toLowerCase();
+
+    if (guess === ps) {
+      isDrawing = false;
+      lockScreen.classList.add("is-hidden");
+      document.body.classList.remove("is-locked");
+      if (lockError) lockError.textContent = "";
+      requestAnimationFrame(resetCanvas);
+    } else {
+      if (lockError) lockError.textContent = "Not quite — try again.";
+      lockInput.select();
+    }
+  });
+})();
