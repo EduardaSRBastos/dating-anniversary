@@ -18,6 +18,20 @@
   <div class="container">
 
     <h1>Scratch Our Memories</h1>
+    <div id="lock-screen" class="lock-screen">
+      <div class="lock-card">
+        <div class="lock-heart">♥</div>
+        <h2>Only for us</h2>
+        <p>Enter our little password to open the recap.</p>
+
+        <form id="lock-form">
+          <input id="lock-input" type="password" placeholder="Password..." autocomplete="off" required />
+          <button type="submit">Unlock</button>
+        </form>
+
+        <p id="lock-error" class="lock-error" aria-live="polite"></p>
+      </div>
+    </div>
 
     <!-- Gallery wrapper with arrows + image -->
     <div class="image-shell">

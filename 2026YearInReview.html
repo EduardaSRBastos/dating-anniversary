@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Our Love Story • 2026</title>
 
+  <link rel="icon" type="image/x-icon" href="./assets/images/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -40,6 +41,7 @@
 
     html {
       scroll-behavior: smooth;
+      scrollbar-color: var(--rose-light) var(--bg-petal);
     }
 
     body {
@@ -50,6 +52,105 @@
       min-height: 100vh;
       overflow-x: hidden;
       line-height: 1.6;
+    }
+
+    body.is-locked {
+      overflow: hidden;
+    }
+
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, var(--bg-blush), var(--bg-petal));
+      pointer-events: auto;
+    }
+
+    .lock-screen.is-hidden {
+      display: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 380px;
+      padding: 36px 28px;
+      border-radius: 28px;
+      background: var(--card-bg);
+      border: 1.5px solid rgba(255, 183, 197, 0.85);
+      text-align: center;
+      box-shadow: var(--shadow-hover);
+    }
+
+    .lock-heart {
+      font-size: 2.3rem;
+      color: var(--rose);
+      margin-bottom: 6px;
+      animation: heartbeat 1.8s ease-in-out infinite;
+    }
+
+    .lock-card h2 {
+      font-family: var(--font-title);
+      font-size: 2.8rem;
+      font-weight: 400;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .lock-card p {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .lock-card form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .lock-card input {
+      padding: 12px 14px;
+      border: 1.5px solid var(--rose-soft);
+      border-radius: 14px;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--text-main);
+      background: #fffdfb;
+      text-align: center;
+      outline: none;
+    }
+
+    .lock-card input:focus {
+      border-color: var(--rose);
+    }
+
+    .lock-card button {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--rose), var(--rose-light));
+      color: #ffffff;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .lock-card button:hover {
+      transform: scale(1.03);
+    }
+
+    .lock-error {
+      min-height: 1.2em;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--rose);
     }
 
     .page-wrapper {
@@ -100,7 +201,7 @@
     .click-heart {
       position: fixed;
       pointer-events: none;
-      z-index: 9999;
+      z-index: 10000;
       animation: burstHeart 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
@@ -470,6 +571,17 @@
       grid-template-columns: repeat(2, 1fr);
     }
 
+    .photo-grid.layout-many {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .photo-grid.layout-many img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
     .polaroid {
       position: relative;
       background: var(--polaroid-bg);
@@ -768,7 +880,28 @@
   </style>
 </head>
 
-<body>
+<body class="is-locked">
+
+  <div id="lock-screen" class="lock-screen" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+    <div class="lock-card">
+      <div class="lock-heart" aria-hidden="true">♥</div>
+      <h2 id="lock-title">Only for us</h2>
+      <p>Enter our little password to open the recap.</p>
+
+      <form id="lock-form">
+        <input
+          id="lock-input"
+          type="password"
+          placeholder="Password..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit">Unlock</button>
+      </form>
+
+      <p id="lock-error" class="lock-error" aria-live="polite"></p>
+    </div>
+  </div>
 
   <div id="ambient-hearts" aria-hidden="true"></div>
 
@@ -781,8 +914,8 @@
         </svg>
       </div>
 
-      <p class="hero-subtitle">A Year of Magic &amp; Us</p>
-      <h1 class="hero-title">Our Love Story • 2026</h1>
+      <p class="hero-subtitle">A Year of Us</p>
+      <h1 class="hero-title">Our Love Story ♥ 2026</h1>
       <p class="hero-desc">
         From a single letter on Slowly to building our home together.
       </p>
@@ -829,14 +962,15 @@
     <footer class="footer">
       <div class="footer-card">
         <p class="footer-quote">
-          “In all the world, there is no heart for me like yours. In all the world, there is no love for you like mine.”
+          Of all the places I could have been this year,
+          I'm so glad I ended up right here with you.
         </p>
         <h2 class="footer-heading">To be continued... forever with you</h2>
         <button type="button" class="heart-btn" onclick="triggerHeartShower()">
           <span>Send a Shower of Hearts</span>
           <span>💖</span>
         </button>
-        <p class="footer-credit">Our Year in Review • 2026</p>
+        <p class="footer-credit">Our Year Recap • 2026</p>
       </div>
     </footer>
   </div>
@@ -865,9 +999,9 @@
         date: '6 jan 2026',
         title: '1st message (slowly)',
         note: 'The very first letter that quietly changed my entire world.',
-        sticker: '💌',
+        sticker: '📝',
         images: [
-          'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=900&q=80',
+          './assets/images/yearInReview/1.png',
         ],
       },
       {
@@ -875,9 +1009,9 @@
         date: '8 jan 2026',
         title: '1st message (discord)',
         note: 'Two days later, late-night messages turned into endless smiles.',
-        sticker: '✨',
+        sticker: '💬',
         images: [
-          'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=900&q=80',
+          './assets/images/yearInReview/2.png',
         ],
       },
       {
@@ -885,9 +1019,9 @@
         date: '9 jan 2026',
         title: '1st call',
         note: 'Hearing your voice for the first time felt like coming home.',
-        sticker: '🌙',
+        sticker: '📞',
         images: [
-          'https://images.unsplash.com/photo-1507502707541-f369a3b18502?auto=format&fit=crop&w=900&q=80',
+          './assets/images/yearInReview/3.png',
         ],
       },
       {
@@ -895,9 +1029,10 @@
         date: '13 jan 2026',
         title: '1st confession',
         note: 'The sweetest words ever spoken - my heart was already yours.',
-        sticker: '🌹',
+        sticker: '💌',
         images: [
-          'https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?auto=format&fit=crop&w=900&q=80',
+          './assets/images/yearInReview/4.png',
+          './assets/images/yearInReview/5.png',
         ],
       },
       {
@@ -905,21 +1040,20 @@
         date: '31 jan 2026 / 01 fev 2026',
         title: '1st date',
         note: 'Finally holding your hand in real life. Pure magic.',
-        sticker: '💕',
+        sticker: '🤝',
         images: [
-          'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80',
-          'https://images.unsplash.com/photo-1529333166437-7750a6dd5a70?auto=format&fit=crop&w=800&q=80',
+          './assets/images/scratch/1.jpg',
         ],
       },
       {
         id: 6,
         date: '28 fev 2026 / 01 mar 2026',
         title: '2nd date',
-        note: 'Warm coffee, soft laughter, and never wanting to say goodbye.',
-        sticker: '☕',
+        note: 'Slow walks along the water, drifting boats, and not wanting the weekend to end.',
+        sticker: '🛶',
         images: [
-          'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=80',
-          'https://images.unsplash.com/photo-1516589091380-5d8e87df6999?auto=format&fit=crop&w=800&q=80',
+          './assets/images/scratch/2.jpg',
+          './assets/images/yearInReview/6.jpg',
         ],
       },
       {
@@ -929,8 +1063,11 @@
         note: 'Golden sunsets and falling even deeper in love with you.',
         sticker: '🌅',
         images: [
-          'https://images.unsplash.com/photo-1494774157365-9e04c6720e47?auto=format&fit=crop&w=800&q=80',
-          'https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=800&q=80',
+          './assets/images/yearInReview/7.jpg',
+          './assets/images/yearInReview/8.jpg',
+          './assets/images/yearInReview/9.jpg',
+          './assets/images/yearInReview/10.jpg',
+          './assets/images/yearInReview/11.jpg',
         ],
       },
       {
@@ -938,23 +1075,24 @@
         date: '11 apr 2026 / 12 apr 2026',
         title: '4th date',
         note: 'Spring blossoms everywhere, yet you were still my favorite view.',
-        sticker: '🌸',
+        sticker: '🫶',
         images: [
-          'https://images.unsplash.com/photo-1522748906645-95d8adfd52c7?auto=format&fit=crop&w=800&q=80',
-          'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=800&q=80',
+          './assets/images/yearInReview/12.jpg',
+          './assets/images/yearInReview/13.jpg',
+          './assets/images/yearInReview/14.jpg',
         ],
       },
       {
         id: 9,
         date: '09 may 2026 / 17 may 2026',
         title: '5th date / 1st home together',
-        note: 'Nine dreamy days pretending the rest of the world didn’t exist.',
+        note: 'Nine dreamy days pretending the rest of the world didn\'t exist.',
         sticker: '🏡',
         images: [
-          'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=80',
-          'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=700&q=80',
-          'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=700&q=80',
-          'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=700&q=80',
+          './assets/images/yearInReview/15.jpg',
+          './assets/images/yearInReview/16.jpg',
+          './assets/images/yearInReview/17.jpg',
+          './assets/images/yearInReview/18.jpg',
         ],
       },
       {
@@ -962,12 +1100,21 @@
         date: '30 may 2026 / 14 jun 2026',
         title: '6th date / 1st holiday',
         note: 'Our very first holiday together - sunshine, waves, and unforgettable memories.',
-        sticker: '✈️',
+        sticker: '🏖️',
         images: [
-          'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=80',
-          'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=700&q=80',
-          'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=700&q=80',
-          'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=700&q=80',
+          './assets/images/yearInReview/19.jpg',
+          './assets/images/yearInReview/20.jpg',
+          './assets/images/yearInReview/21.jpg',
+          './assets/images/yearInReview/22.jpg',
+          './assets/images/yearInReview/23.jpg',
+          './assets/images/yearInReview/24.jpg',
+          './assets/images/yearInReview/25.jpg',
+          './assets/images/yearInReview/26.jpg',
+          './assets/images/yearInReview/27.jpg',
+          './assets/images/yearInReview/28.jpg',
+          './assets/images/yearInReview/29.jpg',
+          './assets/images/yearInReview/30.jpg',
+          './assets/images/yearInReview/31.jpg',
         ],
       },
       {
@@ -977,24 +1124,45 @@
         note: 'Waking up beside you every summer morning was a dream come true.',
         sticker: '☀️',
         images: [
-          'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=700&q=80',
-          'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=700&q=80',
-          'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=700&q=80',
-          'https://images.unsplash.com/photo-1504198453319-5ce911bafcde?auto=format&fit=crop&w=700&q=80',
+          './assets/images/yearInReview/32.jpg',
+          './assets/images/yearInReview/33.jpg',
+          './assets/images/yearInReview/34.jpg',
+          './assets/images/yearInReview/35.jpg',
+          './assets/images/yearInReview/36.jpg',
+          './assets/images/yearInReview/37.jpg',
+          './assets/images/yearInReview/38.jpg',
+          './assets/images/yearInReview/39.jpg',
         ],
       },
       {
         id: 12,
         date: '30 aug 2026 - now',
         title: '8th date / living together',
-        note: 'Home isn’t a place anymore - it’s wherever you are.',
+        note: 'Home isn\'t a place anymore - it\'s wherever you are.',
         sticker: '💖',
         specialBadge: 'Living Together ♥',
         images: [
-          'https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=700&q=80',
-          'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=700&q=80',
-          'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=700&q=80',
-          'https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=700&q=80',
+          './assets/images/yearInReview/46.jpg',
+          './assets/images/yearInReview/47.jpg',
+          './assets/images/yearInReview/48.jpg',
+          './assets/images/yearInReview/49.jpg',
+          './assets/images/yearInReview/50.jpg',
+          './assets/images/yearInReview/51.jpg',
+          './assets/images/yearInReview/52.jpg',
+          './assets/images/yearInReview/53.jpg',
+          './assets/images/yearInReview/54.jpg',
+          './assets/images/yearInReview/55.jpg',
+          './assets/images/yearInReview/56.jpg',
+          './assets/images/yearInReview/57.jpg',
+          './assets/images/yearInReview/58.jpg',
+          './assets/images/yearInReview/59.jpg',
+          './assets/images/yearInReview/60.jpg',
+          './assets/images/yearInReview/61.jpg',
+          './assets/images/yearInReview/62.jpg',
+          './assets/images/yearInReview/63.jpg',
+          './assets/images/yearInReview/64.jpg',
+          './assets/images/yearInReview/65.jpg',
+          './assets/images/yearInReview/66.jpg',
         ],
       },
       {
@@ -1004,8 +1172,12 @@
         note: 'A cozy little autumn escape right as our forever began.',
         sticker: '🍂',
         images: [
-          'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=800&q=80',
-          'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80',
+          './assets/images/yearInReview/40.jpg',
+          './assets/images/yearInReview/41.jpg',
+          './assets/images/yearInReview/42.jpg',
+          './assets/images/yearInReview/43.jpg',
+          './assets/images/yearInReview/44.jpg',
+          './assets/images/yearInReview/45.jpg',
         ],
       },
     ];
@@ -1026,6 +1198,14 @@
         </svg>`
       );
 
+    function isLocked() {
+      const lockScreen = document.getElementById('lock-screen');
+      return (
+        document.body.classList.contains('is-locked') ||
+        Boolean(lockScreen && !lockScreen.classList.contains('is-hidden'))
+      );
+    }
+
     function updateCounters() {
       const now = new Date();
       const daysBetween = (y, m, d) =>
@@ -1041,9 +1221,13 @@
       const tilts = ['-2.4deg', '2deg', '-1.6deg', '2.5deg'];
       const tapeRots = ['-3deg', '2.5deg', '1.5deg', '-2deg'];
 
-      container.innerHTML = MILESTONES.map((m, index) => {
+      container.innerHTML = MILESTONES.map((m) => {
         const count = m.images.length;
-        const layoutClass = count === 1 ? 'layout-1' : count === 2 ? 'layout-2' : 'layout-4';
+        const layoutClass =
+          count === 1 ? 'layout-1' :
+            count === 2 ? 'layout-2' :
+              count <= 4 ? 'layout-4' :
+                'layout-many';
 
         const photosHTML = m.images
           .map(
@@ -1119,6 +1303,7 @@
     let currentPhotoIdx = 0;
 
     function openLightbox(milestoneId, photoIndex) {
+      if (isLocked()) return;
       currentMilestone = MILESTONES.find((m) => m.id === milestoneId);
       if (!currentMilestone) return;
       currentPhotoIdx = photoIndex;
@@ -1160,6 +1345,7 @@
     }
 
     document.addEventListener('keydown', (e) => {
+      if (isLocked()) return;
       if (!document.getElementById('lightbox').classList.contains('is-open')) return;
       if (e.key === 'Escape') closeLightbox(e, true);
       if (e.key === 'ArrowRight') navigateLightbox(1);
@@ -1211,11 +1397,13 @@
     }
 
     document.addEventListener('click', (e) => {
+      if (isLocked()) return;
       if (document.getElementById('lightbox').classList.contains('is-open')) return;
       spawnHeartBurst(e.clientX, e.clientY, 5);
     });
 
     function triggerHeartShower() {
+      if (isLocked()) return;
       const w = window.innerWidth;
       const h = window.innerHeight;
       for (let i = 0; i < 8; i++) {
@@ -1233,6 +1421,31 @@
       createAmbientHearts();
       updateCounters();
       renderTimeline();
+
+      const ps = 'sempre';
+      const lockScreen = document.getElementById('lock-screen');
+      const lockForm = document.getElementById('lock-form');
+      const lockInput = document.getElementById('lock-input');
+      const lockError = document.getElementById('lock-error');
+
+      if (!lockScreen || !lockForm || !lockInput) return;
+
+      document.body.classList.add('is-locked');
+      lockInput.focus();
+
+      lockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const guess = lockInput.value.trim().toLowerCase();
+
+        if (guess === ps) {
+          lockScreen.classList.add('is-hidden');
+          document.body.classList.remove('is-locked');
+          if (lockError) lockError.textContent = '';
+        } else {
+          if (lockError) lockError.textContent = 'Not quite — try again.';
+          lockInput.select();
+        }
+      });
     });
   </script>
 </body>
